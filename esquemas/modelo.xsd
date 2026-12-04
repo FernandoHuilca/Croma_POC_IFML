@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Esquema de un modelo de Croma: define qué documentos son válidos. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="croma/pantalla.xsd"/>
+
+</xs:schema>

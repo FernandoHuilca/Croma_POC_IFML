@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Croma::Pantalla — extensión propia, NO forma parte del estándar IFML -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="../extensiones/window.xsd"/>
+
+  <xs:element name="Pantalla">
+    <xs:complexType>
+      <xs:attributeGroup ref="Window"/>
+      <xs:attribute name="codigo" type="xs:string" use="required"/>
+      <xs:attribute name="nombreTecnico" type="xs:string" use="required"/>
+      <xs:attribute name="x" type="xs:integer" use="required"/>
+      <xs:attribute name="y" type="xs:integer" use="required"/>
+      <xs:attribute name="ancho" type="xs:integer" default="360"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

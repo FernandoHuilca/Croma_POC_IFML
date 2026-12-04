@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::ViewContainer — sección 8.3.54 de la especificación -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:attributeGroup name="ViewContainer">
+    <xs:attribute name="isLandmark" type="xs:boolean" default="false"/>
+    <xs:attribute name="isDefault" type="xs:boolean" default="false"/>
+    <xs:attribute name="isXOR" type="xs:boolean" default="false"/>
+  </xs:attributeGroup>
+
+</xs:schema>
