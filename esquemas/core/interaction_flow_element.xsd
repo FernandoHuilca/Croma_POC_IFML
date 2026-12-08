@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::InteractionFlowElement -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="interaction_flow_model_element.xsd"/>
+
+  <!-- Abstracta: no se escribe. Sustituta de su padre, para que la cadena de
+       sustitución refleje la cadena de generalización del metamodelo. -->
+  <xs:element name="InteractionFlowElement" abstract="true"
+              substitutionGroup="InteractionFlowModelElement"/>
+
+</xs:schema>

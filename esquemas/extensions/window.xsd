@@ -5,12 +5,17 @@
   <xs:include schemaLocation="../core/element.xsd"/>
   <xs:include schemaLocation="../core/named_element.xsd"/>
   <xs:include schemaLocation="../core/view_container.xsd"/>
-  <xs:include schemaLocation="../core/interaction_flow_model_element.xsd"/>
+  <xs:include schemaLocation="../core/view_element.xsd"/>
 
-  <!-- Window es concreta y, por herencia, es un InteractionFlowModelElement.
-       substitutionGroup declara justo eso: donde se espere uno, cabe un Window. -->
-  <xs:element name="Window" substitutionGroup="InteractionFlowModelElement">
+  <!-- Sustituta de ViewElement, y por transitividad también de
+       InteractionFlowModelElement: por eso sigue cabiendo dentro del
+       InteractionFlowModel sin tocar ese esquema. -->
+  <xs:element name="Window" substitutionGroup="ViewElement">
     <xs:complexType>
+      <xs:sequence>
+        <!-- viewElements [0..*], heredado de ViewContainer -->
+        <xs:element ref="ViewElement" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
       <xs:attributeGroup ref="Element"/>
       <xs:attributeGroup ref="NamedElement"/>
       <xs:attributeGroup ref="ViewContainer"/>

@@ -13,6 +13,7 @@ from typing import get_args, get_origin
 from lector.errores import ErrorDeMetamodelo
 from Metamodelo import TIPOS_POR_ETIQUETA
 from Metamodelo.core import Element
+from Metamodelo.errores import ErrorDeRestriccion
 
 
 
@@ -107,5 +108,11 @@ def construir(nodo):
     _colocar_hijos(tipo, nodo, datos)
     try:
         return tipo(**datos)
-    except TypeError as error:
-        raise ErrorDeMetamodelo(f'No se pudo construir "{tipo.__name__}": {error}') from error
+    except ErrorDeRestriccion as fallo:
+        # El metamodelo habla su idioma; el lector traduce al suyo. Quien use el
+        # lector solo tiene que conocer los errores de lector/errores.py.
+        raise ErrorDeMetamodelo(str(fallo)) from fallo
+    except TypeError as fallo:
+        raise ErrorDeMetamodelo(
+            f'No se pudo construir "{tipo.__name__}": {fallo}'
+        ) from fallo

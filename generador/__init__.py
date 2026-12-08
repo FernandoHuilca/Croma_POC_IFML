@@ -42,19 +42,29 @@ def generar_modelo(modelo):
     """
     IFMLModel -> los archivos del proyecto, como {nombre: codigo}.
 
-    Un modelo no produce una página: produce tantas como elementos tenga su
-    InteractionFlowModel. El nombre del archivo sale del id y no del name, porque el
-    esquema declara el id como xs:ID y eso ya garantiza que es único y que tiene
-    forma de identificador válido.
+    Cada elemento de primer nivel del InteractionFlowModel da un archivo. Su código
+    se mete dentro del sobre (documento.html): la plantilla de la metaclase produce
+    un fragmento, no una página, porque el mismo fragmento tiene que poder ir anidado
+    dentro de otro.
+
+    El nombre del archivo sale del id y no del name, porque el esquema declara el id
+    como xs:ID y eso ya garantiza que es único y que tiene forma válida.
     """
     if not isinstance(modelo, IFMLModel):
         raise ErrorDeGeneracion(
             f'Se esperaba un IFMLModel y llegó un "{type(modelo).__name__}".'
         )
-    return {
-        f'{elemento.id}.html': str(generar(elemento))
-        for elemento in modelo.interaction_flow_model.interaction_flow_model_elements
-    }
+
+    documento = _entorno.get_template('documento.html')
+    archivos = {}
+    for elemento in modelo.interaction_flow_model.interaction_flow_model_elements:
+        # No todo InteractionFlowModelElement es un NamedElement (un InteractionFlow,
+        # por ejemplo, no lo es), así que el id es el respaldo.
+        titulo = getattr(elemento, 'name', elemento.id)
+        archivos[f'{elemento.id}.html'] = str(
+            documento.render(titulo=titulo, contenido=generar(elemento))
+        )
+    return archivos
 
 
 # Las plantillas pueden llamar a generar() para resolver a sus hijos.

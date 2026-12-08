@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::ViewElement -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="interaction_flow_element.xsd"/>
+
+  <xs:element name="ViewElement" abstract="true"
+              substitutionGroup="InteractionFlowElement"/>
+
+</xs:schema>

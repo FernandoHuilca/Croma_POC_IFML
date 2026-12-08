@@ -1,24 +1,6 @@
-{#
-  IFML::Extensions::Window -> una página HTML, o un diálogo si isModal es true.
-
-  isLandmark, isDefault e isXOR todavía no cambian nada: los tres hablan de la
-  relación de la ventana con sus hermanos o con sus hijos, y aún no hay contención.
-#}
-{% if elemento.is_modal %}
-<!-- Hola esta es una plantilla de Croma :D la hizo Fer  -->
-<dialog id="{{ elemento.id }}" aria-label="{{ elemento.name }}">
-</dialog>
-{% else %}
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ elemento.name }}</title>
-</head>
-<body id="{{ elemento.id }}">
-<main>
-</main>
-</body>
-</html>
-{% endif %}
+{%- set etiqueta = 'dialog' if elemento.is_modal else 'section' -%}
+<{{ etiqueta }} id="{{ elemento.id }}"{% if elemento.is_modal %} open{% endif %}>
+{%- for hijo in elemento.view_elements %}
+{{ generar(hijo) }}
+{%- endfor %}
+</{{ etiqueta }}>

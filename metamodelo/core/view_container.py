@@ -1,11 +1,11 @@
-"""IFML::Core::ViewContainer — sección 8.3.54 de la especificación."""
+"""IFML::Core::ViewContainer — el contenedor de elementos de la interfaz."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from .reglas import verificar_contenido
 from .view_element import ViewElement
 
-from .abstracta import abstracta
-@abstracta
+
 @dataclass(frozen=True, kw_only=True)
 class ViewContainer(ViewElement):
     """
@@ -24,9 +24,21 @@ class ViewContainer(ViewElement):
       - xorMustHaveADefaultParent
       - defaultMustHaveXorParent
 
-    Relaciones que todavía no implementamos: viewElements [0..*], actions [0..*].
+    Elemento que contiene otros elementos de la vista. En web, lo que se corresponde
+    con una página, una región de la página o una ventana.
+
+    Asociación:
+      - viewElements [0..*]: los elementos que contiene. Como ViewContainer es a su
+        vez un ViewElement, un contenedor puede contener contenedores: de ahí sale la
+        jerarquía de la interfaz.
     """
 
     is_landmark: bool = False
     is_default: bool = False
     is_xor: bool = False
+    view_elements: tuple[ViewElement, ...] = field(default=())
+
+    def __post_init__(self):
+        verificar_contenido(
+            id_padre=self.id, hijos=self.view_elements, padre_es_xor=self.is_xor
+        )
