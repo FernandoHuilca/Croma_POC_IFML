@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::DomainModel — sección 8.3.22 de la especificación -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="element.xsd"/>
+  <xs:include schemaLocation="named_element.xsd"/>
+
+  <xs:element name="DomainModel">
+    <xs:complexType>
+      <!-- elements [0..*] llegará con DomainElement; por ahora queda vacío. -->
+      <xs:attributeGroup ref="Element"/>
+      <xs:attributeGroup ref="NamedElement"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

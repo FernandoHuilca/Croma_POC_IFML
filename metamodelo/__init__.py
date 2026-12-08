@@ -1,17 +1,11 @@
-"""
-Registro de metaclases instanciables.
-
-Qué etiqueta del XML corresponde a qué clase del metamodelo. Solo entran aquí las
-clases concretas que se pueden escribir en un modelo: las abstractas de IFML existen
-para aportar atributos por herencia, no para instanciarse.
-
-Al agregar una metaclase nueva, se suma una línea aquí y nada más cambia.
-"""
-
-from metamodelo.croma import Pantalla
+from Metamodelo.core import DomainModel, IFMLModel, InteractionFlowModel
+from Metamodelo.extensions import Window
 
 TIPOS_POR_ETIQUETA = {
-    'Pantalla': Pantalla,
+    'IFMLModel': IFMLModel,
+    'InteractionFlowModel': InteractionFlowModel,
+    'DomainModel': DomainModel,
+    'Window': Window,
 }
 
-__all__ = ['TIPOS_POR_ETIQUETA', 'Pantalla']
+__all__ = ['TIPOS_POR_ETIQUETA', 'DomainModel', 'IFMLModel', 'InteractionFlowModel', 'Window']

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::InteractionFlowModelElement — sección 8.3.33 de la especificación -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <!-- Abstracta en el estándar: no se puede escribir, pero cualquier metaclase que
+       herede de ella puede ocupar su lugar (substitutionGroup). Es el equivalente en
+       XSD del decorador @abstracta del metamodelo. -->
+  <xs:element name="InteractionFlowModelElement" abstract="true"/>
+
+</xs:schema>

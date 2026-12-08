@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Extensions::Window — sección 8.4.19 de la especificación -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="../core/element.xsd"/>
+  <xs:include schemaLocation="../core/named_element.xsd"/>
+  <xs:include schemaLocation="../core/view_container.xsd"/>
+  <xs:include schemaLocation="../core/interaction_flow_model_element.xsd"/>
+
+  <!-- Window es concreta y, por herencia, es un InteractionFlowModelElement.
+       substitutionGroup declara justo eso: donde se espere uno, cabe un Window. -->
+  <xs:element name="Window" substitutionGroup="InteractionFlowModelElement">
+    <xs:complexType>
+      <xs:attributeGroup ref="Element"/>
+      <xs:attributeGroup ref="NamedElement"/>
+      <xs:attributeGroup ref="ViewContainer"/>
+      <xs:attribute name="isModal" type="xs:boolean" default="false"/>
+      <xs:attribute name="isNewWindow" type="xs:boolean" default="false"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

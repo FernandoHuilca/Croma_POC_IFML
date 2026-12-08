@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Esquema de un modelo de Croma: define qué documentos son válidos. -->
+<!-- Esquema de un modelo: la raíz de un documento es siempre un IFMLModel. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
-  <xs:include schemaLocation="croma/pantalla.xsd"/>
+  <xs:include schemaLocation="core/ifml_model.xsd"/>
+  <xs:include schemaLocation="extensions/window.xsd"/>
 
 </xs:schema>

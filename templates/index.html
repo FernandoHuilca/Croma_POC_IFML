@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POC Croma — IFML a HTML</title>
+<style>
+  :root {
+    --morado: #6d28d9;
+    --borde: #e3e1e9;
+    --fondo: #faf9fc;
+    --texto: #26232e;
+    --tenue: #6f6a7d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--fondo); color: var(--texto);
+  }
+  main { max-width: 68rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 .3rem; }
+  .sub { margin: 0 0 1.75rem; color: var(--tenue); font-size: .85rem; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+  label { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+          color: var(--tenue); margin-bottom: .45rem; }
+  textarea, pre {
+    width: 100%; margin: 0; padding: .9rem 1rem;
+    border: 1px solid var(--borde); border-radius: .6rem; background: #fff;
+    font-family: ui-monospace, Consolas, monospace; font-size: .8rem; line-height: 1.55;
+    white-space: pre-wrap; overflow: auto;
+  }
+  textarea { min-height: 21rem; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--morado); outline-offset: -1px; }
+  .acciones { grid-column: 1 / -1; }
+  button {
+    padding: .6rem 1.5rem; border: 0; border-radius: .5rem;
+    background: var(--morado); color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer;
+  }
+  .error {
+    grid-column: 1 / -1; margin: 0; padding: .85rem 1rem; border-radius: .6rem;
+    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: .82rem;
+  }
+  .vista { margin-top: 2.25rem; }
+  iframe { width: 100%; height: 15rem; border: 1px solid var(--borde);
+           border-radius: .6rem; background: #fff; }
+  .previas { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+  .archivo { font-family: ui-monospace, Consolas, monospace; font-size: .78rem; font-weight: 600;
+             color: var(--morado); margin: .9rem 0 .3rem; }
+  .archivo:first-child { margin-top: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>POC Croma — de IFML a HTML</h1>
+  <p class="sub">XML → validación con XSD → objetos del metamodelo → plantillas Jinja → código generado.</p>
+
+  <form method="post">
+    <div>
+      <label for="modelo">Modelo IFML (XML)</label>
+      <textarea id="modelo" name="modelo" spellcheck="false">{{ modelo }}</textarea>
+    </div>
+
+    <div>
+      <label>Archivos generados</label>
+      {% for nombre, codigo in (archivos or {}).items() %}
+      <p class="archivo">{{ nombre }}</p>
+      <pre>{{ codigo }}</pre>
+      {% else %}
+      <pre style="min-height: 21rem"></pre>
+      {% endfor %}
+    </div>
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <div class="acciones"><button type="submit">Generar</button></div>
+  </form>
+
+  {% if archivos %}
+  <div class="vista">
+    <label>Vista previa</label>
+    <div class="previas">
+      {% for nombre, codigo in archivos.items() %}
+      <div>
+        <p class="archivo">{{ nombre }}</p>
+        <iframe srcdoc="{{ codigo }}" title="Vista previa de {{ nombre }}"></iframe>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</main>
+</body>
+</html>

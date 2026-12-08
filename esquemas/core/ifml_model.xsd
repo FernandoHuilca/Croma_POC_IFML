@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::IFMLModel — sección 8.3.28 de la especificación -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="element.xsd"/>
+  <xs:include schemaLocation="named_element.xsd"/>
+  <xs:include schemaLocation="interaction_flow_model.xsd"/>
+  <xs:include schemaLocation="domain_model.xsd"/>
+
+  <xs:element name="IFMLModel">
+    <xs:complexType>
+      <xs:sequence>
+        <!-- Los dos llevan [1] en el estándar: obligatorios y exactamente uno. -->
+        <xs:element ref="InteractionFlowModel"/>
+        <xs:element ref="DomainModel"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Element"/>
+      <xs:attributeGroup ref="NamedElement"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
