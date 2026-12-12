@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Extensions::Form — sección 8.4.4 de la especificación -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="../core/view_component.xsd"/>
+
+  <!-- Sin atributos propios: hereda el tipo de ViewComponent. "Al menos un Field" no
+       se comprueba aquí sino en el metamodelo (Form.__post_init__). -->
+  <xs:element name="Form" substitutionGroup="ViewComponent"/>
+
+</xs:schema>

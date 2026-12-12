@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::ViewComponentPart -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="element.xsd"/>
+  <xs:include schemaLocation="named_element.xsd"/>
+  <xs:include schemaLocation="interaction_flow_element.xsd"/>
+
+  <!-- Sustituta de InteractionFlowElement, NO de ViewElement: un ViewComponentPart no
+       puede vivir fuera de un ViewComponent, y por eso no cabe dentro de una Window.
+       Sus subtipos (Field, SimpleField...) no declaran tipo propio: heredan el de esta
+       cabeza, que es justo lo que necesitan mientras no aporten atributos. -->
+  <xs:element name="ViewComponentPart" substitutionGroup="InteractionFlowElement">
+    <xs:complexType>
+      <!-- viewElementEvents y subViewComponentParts llegarán después. -->
+      <xs:attributeGroup ref="Element"/>
+      <xs:attributeGroup ref="NamedElement"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

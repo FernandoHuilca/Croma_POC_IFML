@@ -1,23 +1,21 @@
 """
-Restricciones OCL de IFML::Core que un XSD no puede expresar.
+Restricciones OCL de IFML::Core que el XSD no puede comprobar.
 
-El XSD comprueba estructura: qué elementos caben dentro de qué, cuántas veces, y de
-qué tipo son sus atributos. No puede comprobar una regla cuyo resultado dependa del
-VALOR de un atributo ("si isXOR es verdadero, entonces..."). Esas viven aquí.
+El XSD valida la estructura y los tipos, pero no reglas que dependen del valor
+de un atributo, como "si isXOR es true, debe haber un hijo isDefault". Esas
+reglas se aplican aquí.
 
-Las dos restricciones de ViewContainer son "xorMustHaveADefaultParent" y
-"defaultMustHaveXorParent". Ojo: en el texto de la especificación una de las dos
-expresiones OCL está mal escrita (le falta el implies). Se implementa la intención.
+Nota: en el texto de la especificación una de las expresiones OCL de
+ViewContainer está mal escrita (le falta un implies). Implementamos la
+intención de la regla.
 """
 
 from ..errores import ErrorDeRestriccion
 
 
 def _contenedores(hijos):
-    """De los hijos, los que son contenedores: solo ellos tienen isXOR / isDefault."""
-    # Importación diferida: view_container importa este módulo, así que importarlo
-    # arriba crearía un ciclo. Dentro de la función se resuelve en la primera llamada,
-    # cuando los dos módulos ya terminaron de cargarse.
+    """Devuelve solo los hijos que son ViewContainer."""
+    # Importación diferida para evitar el ciclo con view_container.
     from .view_container import ViewContainer
 
     return [hijo for hijo in hijos if isinstance(hijo, ViewContainer)]
@@ -25,11 +23,10 @@ def _contenedores(hijos):
 
 def _xor_exige_un_defecto(id_padre, contenedores):
     """
-    "xorMustHaveADefaultParent".
+    xorMustHaveADefaultParent.
 
-    Un contenedor XOR muestra uno solo de sus hijos a la vez, así que tiene que haber
-    exactamente uno marcado como el que se ve al entrar. Ni cero (no sabría qué
-    mostrar) ni dos (no sabría cuál de los dos).
+    Un contenedor XOR muestra un solo hijo a la vez; debe haber exactamente
+    uno marcado con isDefault.
     """
     defecto = [c for c in contenedores if c.is_default]
     if len(defecto) != 1:
@@ -41,11 +38,10 @@ def _xor_exige_un_defecto(id_padre, contenedores):
 
 def _defecto_exige_padre_xor(id_padre, contenedores):
     """
-    "defaultMustHaveXorParent".
+    defaultMustHaveXorParent.
 
-    isDefault significa "soy el que se ve primero entre mis hermanos". Eso solo tiene
-    sentido si el padre es XOR: si el padre muestra a todos sus hijos a la vez, ser
-    "el primero" no quiere decir nada.
+    isDefault solo tiene sentido si el padre es XOR. Si el padre muestra todos
+    sus hijos, "el primero" no significa nada.
     """
     for hijo in contenedores:
         if hijo.is_default:
@@ -57,10 +53,9 @@ def _defecto_exige_padre_xor(id_padre, contenedores):
 
 def verificar_contenido(*, id_padre, hijos, padre_es_xor):
     """
-    Comprueba las restricciones de un conjunto de hijos, desde el padre.
+    Comprueba las restricciones de los hijos desde el padre.
 
-    Las dos restricciones son las dos caras de la misma moneda, y por eso salen de un
-    solo if: si el padre es XOR debe haber exactamente un hijo por defecto; si no es
+    Si el padre es XOR debe haber exactamente un hijo por defecto; si no es
     XOR no puede haber ninguno.
     """
     contenedores = _contenedores(hijos)

@@ -1,0 +1,4 @@
+{# IFML no distingue tipos de campo, así que todos se generan como texto. #}
+<label for="{{ elemento.id }}">{{ elemento.name or elemento.id }}</label>
+<input type="text" id="{{ elemento.id }}" name="{{ elemento.name or elemento.id }}">
+<br>

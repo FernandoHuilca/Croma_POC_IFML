@@ -1,17 +1,20 @@
 """IFML::Core::Element — sección 8.3.24 de la especificación."""
-from .abstracta import abstracta
+
 from dataclasses import dataclass
 
+from .abstracta import abstracta
+
+
 @abstracta
-@dataclass(frozen=True, kw_only=True) #Esta clase es solo para guardar datos
+@dataclass(frozen=True, kw_only=True)
 class Element:
     """
-    Clase base de todos los elementos de un modelo IFML. Abstracta en el estándar.
+    Base de todos los elementos del modelo. Abstracta en IFML.
 
-    Atributos (8.3.24):
-      - id: String [1] — identifica de forma inequívoca a un elemento del modelo.
+    Atributo (8.3.24):
+      - id: identifica el elemento dentro del modelo.
 
-    Relaciones que todavía no implementamos: annotations [0..*], constraints [0..*].
+    Pendiente: annotations [0..*] y constraints [0..*].
     """
 
     id: str

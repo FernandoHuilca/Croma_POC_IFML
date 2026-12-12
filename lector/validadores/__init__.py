@@ -1,8 +1,8 @@
 """
 Validadores por formato de entrada (CAPA 1).
 
-Cada uno recibe el texto de la entrada y devuelve un Nodo, o lanza ErrorDeEstructura.
-Para soportar un formato nuevo se agrega su archivo y una línea en este diccionario.
+Cada validador recibe el texto y devuelve un Nodo, o lanza ErrorDeEstructura.
+Para agregar un formato nuevo, se crea su validador y se registra aquí.
 """
 
 from .validador_xml import validar_xml

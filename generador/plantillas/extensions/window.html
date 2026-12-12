@@ -1,6 +1,24 @@
-{%- set etiqueta = 'dialog' if elemento.is_modal else 'section' -%}
+{# Una ventana modal se representa con <dialog>; el resto, con <div>. #}
+{%- set etiqueta = 'dialog' if elemento.is_modal else 'div' -%}
 <{{ etiqueta }} id="{{ elemento.id }}"{% if elemento.is_modal %} open{% endif %}>
+{% if elemento.is_modal %}
+<h2>{{ elemento.name or elemento.id }}</h2>
+{% endif %}
+{# Si el contenedor es XOR, se generan pestañas y un panel por hijo. #}
+{%- if elemento.is_xor %}
+<div role="tablist">
+{%- for hijo in elemento.view_elements %}
+  <button type="button" role="tab" id="tab-{{ hijo.id }}" aria-controls="panel-{{ hijo.id }}" aria-selected="{{ 'true' if hijo.is_default else 'false' }}">{{ hijo.name or hijo.id }}</button>
+{%- endfor %}
+</div>
+{%- for hijo in elemento.view_elements %}
+<div role="tabpanel" id="panel-{{ hijo.id }}" aria-labelledby="tab-{{ hijo.id }}"{% if not hijo.is_default %} hidden{% endif %}>
+{{ generar(hijo) }}
+</div>
+{%- endfor %}
+{%- else %}
 {%- for hijo in elemento.view_elements %}
 {{ generar(hijo) }}
 {%- endfor %}
+{%- endif %}
 </{{ etiqueta }}>

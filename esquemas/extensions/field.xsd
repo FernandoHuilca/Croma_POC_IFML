@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Extensions::Field -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="../core/view_component_part.xsd"/>
+
+  <!-- Abstracta en el estándar: no se escribe, pero SimpleField y SelectionField
+       pueden ocupar su lugar. -->
+  <xs:element name="Field" abstract="true" substitutionGroup="ViewComponentPart"/>
+
+</xs:schema>

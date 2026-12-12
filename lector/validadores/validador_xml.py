@@ -8,9 +8,9 @@ from lector.errores import ErrorDeEstructura
 from lector.nodo import Nodo
 
 
-# La raíz de un documento IFML es siempre un IFMLModel (8.3.28). El XSD no puede
-# exigirlo: cualquier elemento declarado globalmente puede ser raíz de un documento,
-# y Window tiene que serlo para poder sustituir a InteractionFlowModelElement.
+# La raíz de un modelo IFML siempre es IFMLModel (8.3.28). El XSD no puede
+# imponerlo porque cualquier elemento global puede ser raíz; además Window
+# debe poder sustituir a InteractionFlowModelElement.
 RAIZ = 'IFMLModel'
 
 
@@ -38,14 +38,14 @@ def validar_xml(texto):
         arbol = etree.fromstring(texto.encode('utf-8'), _parser)
     except etree.XMLSyntaxError as error:
         raise ErrorDeEstructura(f'El XML no está bien formado: {error}') from error
-   
+
     if arbol.tag != RAIZ:
         raise ErrorDeEstructura(
             f'La raíz del documento debe ser <{RAIZ}> y es <{arbol.tag}>.'
         )
-   
+
     if not _esquema.validate(arbol):
-        detalles = '; '.join(e.message for e in _esquema.error_log)
-        raise ErrorDeEstructura(detalles) from None
+        detalles = '; '.join(f'línea {e.line}: {e.message}' for e in _esquema.error_log)
+        raise ErrorDeEstructura(f'El XML no respeta el esquema XSD. {detalles}') from None
 
     return _a_nodo(arbol)

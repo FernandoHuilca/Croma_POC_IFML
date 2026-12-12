@@ -10,17 +10,14 @@ from .named_element import NamedElement
 @dataclass(frozen=True, kw_only=True)
 class IFMLModel(NamedElement):
     """
-    Contenedor de nivel superior de todos los elementos de un modelo IFML. Todo se
-    agrupa en dos submodelos: el InteractionFlowModel y el DomainModel.
+    Contenedor superior del modelo IFML.
 
     Asociaciones (8.3.28):
-      - interactionFlowModel [1]: el modelo que describe la interacción. Obligatorio.
-      - domainModel [1]: el modelo que describe los conceptos del dominio. Obligatorio.
+      - interactionFlowModel [1]: modelo de la interacción.
+      - domainModel [1]: modelo de los conceptos del dominio.
 
-    Los dos llevan [1]: un modelo IFML no existe a medias. Por eso aquí no tienen
-    valor por defecto.
-
-    Relación que todavía no implementamos: viewpoints [0..*].
+    Ambas son obligatorias: por eso no tienen valor por defecto.
+    Pendiente: viewpoints [0..*].
     """
 
     interaction_flow_model: InteractionFlowModel

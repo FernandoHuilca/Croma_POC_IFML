@@ -2,16 +2,17 @@
 
 from dataclasses import dataclass
 
+from .abstracta import abstracta
 from .interaction_flow_element import InteractionFlowElement
-from .abstracta import abstracta 
+
 
 @abstracta
 @dataclass(frozen=True, kw_only=True)
 class ViewElement(InteractionFlowElement):
     """
-    Elemento de la interfaz que muestra contenido. Se divide en ViewContainer
-    (agrupa otros) y ViewComponent (muestra contenido).
+    Elemento de la interfaz que muestra contenido.
 
-    No aporta atributos. Relaciones que todavía no implementamos:
-    activationExpression [0..1], viewElementEvents [0..*], viewContainer [0..1].
+    Se divide en ViewContainer (agrupa elementos) y ViewComponent (muestra
+    contenido). Pendiente: activationExpression, viewElementEvents y
+    viewContainer.
     """

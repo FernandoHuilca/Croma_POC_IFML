@@ -1,12 +1,9 @@
 """
-Generador: de los objetos del metamodelo al código.
+Generador: convierte objetos del metamodelo en código.
 
-Una plantilla Jinja por metaclase. El generador busca la del tipo que recibe, la
-rellena y devuelve el resultado.
+Cada metaclase instanciable tiene una plantilla Jinja. El generador busca la
+plantilla del tipo recibido, la renderiza y devuelve el resultado.
 """
-
-
-from Metamodelo.core import IFMLModel
 
 from pathlib import Path
 
@@ -15,10 +12,12 @@ from markupsafe import Markup
 
 from generador.errores import ErrorDeGeneracion
 from generador.registro import PLANTILLAS_POR_TIPO
+from metamodelo.core import IFMLModel
 
 PLANTILLAS = Path(__file__).parent / 'plantillas'
+ESTATICOS = Path(__file__).parent / 'estaticos'
 
-# autoescape evita que un nombre con < o > se cuele como etiqueta en el código generado.
+# autoescape evita que un nombre con < o > se interprete como HTML.
 _entorno = Environment(
     loader=FileSystemLoader(PLANTILLAS),
     autoescape=select_autoescape(['html']),
@@ -28,27 +27,25 @@ _entorno = Environment(
 
 
 def generar(elemento):
-    """Devuelve el código de un elemento del metamodelo."""
+    """Devuelve el código HTML de un elemento del metamodelo."""
     nombre = PLANTILLAS_POR_TIPO.get(type(elemento))
     if nombre is None:
         raise ErrorDeGeneracion(f'No hay plantilla para "{type(elemento).__name__}".')
-    # Markup marca el resultado como código ya generado, para que al anidar elementos
-    # (cuando llegue la contención) Jinja no lo escape de nuevo.
+    # Markup indica que el resultado ya es HTML generado. Así, al anidar
+    # elementos, Jinja no lo vuelve a escapar.
     return Markup(_entorno.get_template(nombre).render(elemento=elemento))
-
 
 
 def generar_modelo(modelo):
     """
-    IFMLModel -> los archivos del proyecto, como {nombre: codigo}.
+    IFMLModel -> {nombre_archivo: código_html}.
 
-    Cada elemento de primer nivel del InteractionFlowModel da un archivo. Su código
-    se mete dentro del sobre (documento.html): la plantilla de la metaclase produce
-    un fragmento, no una página, porque el mismo fragmento tiene que poder ir anidado
-    dentro de otro.
+    Cada elemento de primer nivel del InteractionFlowModel genera un archivo.
+    La plantilla de la metaclase produce un fragmento; documento.html lo envuelve
+    en una página completa.
 
-    El nombre del archivo sale del id y no del name, porque el esquema declara el id
-    como xs:ID y eso ya garantiza que es único y que tiene forma válida.
+    El nombre del archivo usa el id porque el XSD lo declara como xs:ID, lo que
+    garantiza que sea único y válido como nombre.
     """
     if not isinstance(modelo, IFMLModel):
         raise ErrorDeGeneracion(
@@ -58,8 +55,7 @@ def generar_modelo(modelo):
     documento = _entorno.get_template('documento.html')
     archivos = {}
     for elemento in modelo.interaction_flow_model.interaction_flow_model_elements:
-        # No todo InteractionFlowModelElement es un NamedElement (un InteractionFlow,
-        # por ejemplo, no lo es), así que el id es el respaldo.
+        # No todos los InteractionFlowModelElement tienen name; el id siempre existe.
         titulo = getattr(elemento, 'name', elemento.id)
         archivos[f'{elemento.id}.html'] = str(
             documento.render(titulo=titulo, contenido=generar(elemento))

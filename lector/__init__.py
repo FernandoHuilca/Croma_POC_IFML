@@ -1,8 +1,8 @@
 """
-Lector: de la entrada a los objetos del metamodelo, en dos capas.
+Lector: convierte la entrada en objetos del metamodelo en dos capas.
 
-  1. Estructura  -> el validador del formato dice si la entrada está bien armada.
-  2. Metamodelo  -> el constructor dice si respeta las reglas del metamodelo.
+  1. Estructura: el validador comprueba que la entrada esté bien armada.
+  2. Metamodelo: el constructor comprueba las reglas del metamodelo.
 """
 
 from lector.constructor import construir

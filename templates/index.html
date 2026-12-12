@@ -55,6 +55,7 @@
   <h1>POC Croma — de IFML a HTML</h1>
   <p class="sub">XML → validación con XSD → objetos del metamodelo → plantillas Jinja → código generado.</p>
 
+  <!-- Editor del modelo y panel con el código generado. -->
   <form method="post">
     <div>
       <label for="modelo">Modelo IFML (XML)</label>
@@ -76,6 +77,7 @@
     <div class="acciones"><button type="submit">Generar</button></div>
   </form>
 
+  <!-- Cada archivo generado se muestra en un iframe para ver el resultado. -->
   {% if archivos %}
   <div class="vista">
     <label>Vista previa</label>

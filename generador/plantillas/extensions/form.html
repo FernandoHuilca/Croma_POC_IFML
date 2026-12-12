@@ -1,0 +1,6 @@
+{# Un Form solo contiene sus ViewComponentParts; cada una elige su plantilla. #}
+<form id="{{ elemento.id }}">
+{%- for parte in elemento.view_component_parts %}
+{{ generar(parte) }}
+{%- endfor %}
+</form>

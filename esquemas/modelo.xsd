@@ -3,6 +3,9 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
   <xs:include schemaLocation="core/ifml_model.xsd"/>
+  <xs:include schemaLocation="core/view_component.xsd"/>
   <xs:include schemaLocation="extensions/window.xsd"/>
+  <xs:include schemaLocation="extensions/form.xsd"/>
+  <xs:include schemaLocation="extensions/simple_field.xsd"/>
 
 </xs:schema>

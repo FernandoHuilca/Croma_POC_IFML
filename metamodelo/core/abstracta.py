@@ -6,9 +6,8 @@ def abstracta(cls):
     Marca una metaclase como abstracta: no se puede instanciar directamente,
     pero sus subclases sí.
 
-    IFML declara "Abstract: Yes" en varias metaclases que solo existen para aportar
-    atributos por herencia. No se usa abc.ABC porque solo bloquea la instanciación
-    cuando hay un @abstractmethod pendiente, y aquí no hay ningún método que declarar.
+    No se usa abc.ABC porque aquí no hay métodos abstractos que declarar; solo
+    hace falta impedir que se instancie la clase base.
     """
 
     def __new__(subclase, *args, **kwargs):

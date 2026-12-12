@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IFML::Core::ViewComponent -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:include schemaLocation="element.xsd"/>
+  <xs:include schemaLocation="named_element.xsd"/>
+  <xs:include schemaLocation="view_element.xsd"/>
+  <xs:include schemaLocation="view_component_part.xsd"/>
+
+  <!-- Sustituta de ViewElement: cabe donde cabe un ViewElement (dentro de una Window).
+       Sus subtipos (Form...) tampoco declaran tipo: heredan este. -->
+  <xs:element name="ViewComponent" substitutionGroup="ViewElement">
+    <xs:complexType>
+      <xs:sequence>
+        <!-- viewComponentParts [0..*] -->
+        <xs:element ref="ViewComponentPart" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Element"/>
+      <xs:attributeGroup ref="NamedElement"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,9 +1,9 @@
 """
 CAPA 2: convierte Nodos en objetos del metamodelo.
 
-No sabe de XML ni de JSON: solo de Nodos y del metamodelo. Aquí se rechaza lo que el
-metamodelo no admite, y se hacen las dos conversiones que la entrada no trae hechas:
-los nombres (camelCase a snake_case) y los tipos (todo llega como texto).
+No conoce XML ni JSON. Aquí se comprueba que la etiqueta y los atributos existan,
+se convierten los nombres camelCase a snake_case y el texto al tipo declarado, y
+se colocan los hijos en los campos que los admiten.
 """
 
 import re
@@ -11,35 +11,32 @@ from dataclasses import fields
 from typing import get_args, get_origin
 
 from lector.errores import ErrorDeMetamodelo
-from Metamodelo import TIPOS_POR_ETIQUETA
-from Metamodelo.core import Element
-from Metamodelo.errores import ErrorDeRestriccion
+from metamodelo import TIPOS_POR_ETIQUETA
+from metamodelo.core import Element
+from metamodelo.errores import ErrorDeRestriccion
 
 
-
-# Cómo se convierte el texto de la entrada al tipo que declara el metamodelo.
+# Conversión del texto de entrada al tipo que declara el metamodelo.
 CONVERSORES = {
     str: lambda valor: valor,
     bool: lambda valor: valor in ('true', '1'),
     int: int,
 }
 
-# Corta antes de una mayúscula que sigue a minúscula o dígito (nombreTecnico), y antes
-# de la última mayúscula de una sigla que precede a una palabra (HTTPServer). Así las
-# siglas quedan enteras: isXOR -> is_xor, y no is_x_o_r.
+# Corta antes de una mayúscula que sigue a minúscula o dígito (nombreTecnico)
+# y antes de la última mayúscula de una sigla (HTTPServer). Así isXOR -> is_xor.
 _CORTE = re.compile(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])')
 
 
 def _a_snake(nombre):
-    """isNewWindow -> is_new_window, isXOR -> is_xor (la entrada usa camelCase)."""
+    """Convierte camelCase a snake_case: isNewWindow -> is_new_window."""
     return _CORTE.sub('_', nombre).lower()
+
 
 def _campos_para_hijos(tipo):
     """
-    Campos de una metaclase que reciben otros elementos, no valores sueltos.
-
-    Devuelve (nombre, tipo_admitido, es_coleccion) por cada uno. La distinción sale
-    de la propia anotación: una tupla es un [0..*] y una metaclase suelta, un [1].
+    Devuelve (nombre, tipo admitido, es_colección) por cada campo que recibe
+    otros elementos. Una tupla representa [0..*] y una metaclase suelta, [1].
     """
     encontrados = []
     for campo in fields(tipo):
@@ -52,7 +49,7 @@ def _campos_para_hijos(tipo):
 
 
 def _colocar_hijos(tipo, nodo, datos):
-    """Construye los hijos del nodo y los reparte en los campos que los admiten."""
+    """Construye los hijos y los reparte en los campos correspondientes."""
     destinos = _campos_para_hijos(tipo)
     for nodo_hijo in nodo.hijos:
         hijo = construir(nodo_hijo)
@@ -80,9 +77,8 @@ def construir(nodo):
     """
     Nodo -> objeto del metamodelo.
 
-    Lanza ErrorDeMetamodelo si la etiqueta no corresponde a ninguna metaclase
-    instanciable, si trae un atributo que esa metaclase no declara, o si un valor no
-    se puede convertir al tipo declarado.
+    Lanza ErrorDeMetamodelo si la etiqueta no existe, si un atributo no está
+    declarado o si un valor no se puede convertir al tipo esperado.
     """
     tipo = TIPOS_POR_ETIQUETA.get(nodo.etiqueta)
     if tipo is None:
@@ -109,8 +105,8 @@ def construir(nodo):
     try:
         return tipo(**datos)
     except ErrorDeRestriccion as fallo:
-        # El metamodelo habla su idioma; el lector traduce al suyo. Quien use el
-        # lector solo tiene que conocer los errores de lector/errores.py.
+        # Traducimos el error del metamodelo para que el lector solo exponga
+        # sus propios errores.
         raise ErrorDeMetamodelo(str(fallo)) from fallo
     except TypeError as fallo:
         raise ErrorDeMetamodelo(
