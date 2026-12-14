@@ -3,94 +3,225 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POC Croma — IFML a HTML</title>
-<style>
-  :root {
-    --morado: #6d28d9;
-    --borde: #e3e1e9;
-    --fondo: #faf9fc;
-    --texto: #26232e;
-    --tenue: #6f6a7d;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 2rem;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: var(--fondo); color: var(--texto);
-  }
-  main { max-width: 68rem; margin: 0 auto; }
-  h1 { font-size: 1.3rem; margin: 0 0 .3rem; }
-  .sub { margin: 0 0 1.75rem; color: var(--tenue); font-size: .85rem; }
-  form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
-  label { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
-          color: var(--tenue); margin-bottom: .45rem; }
-  textarea, pre {
-    width: 100%; margin: 0; padding: .9rem 1rem;
-    border: 1px solid var(--borde); border-radius: .6rem; background: #fff;
-    font-family: ui-monospace, Consolas, monospace; font-size: .8rem; line-height: 1.55;
-    white-space: pre-wrap; overflow: auto;
-  }
-  textarea { min-height: 21rem; resize: vertical; }
-  textarea:focus { outline: 2px solid var(--morado); outline-offset: -1px; }
-  .acciones { grid-column: 1 / -1; }
-  button {
-    padding: .6rem 1.5rem; border: 0; border-radius: .5rem;
-    background: var(--morado); color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer;
-  }
-  .error {
-    grid-column: 1 / -1; margin: 0; padding: .85rem 1rem; border-radius: .6rem;
-    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: .82rem;
-  }
-  .vista { margin-top: 2.25rem; }
-  iframe { width: 100%; height: 15rem; border: 1px solid var(--borde);
-           border-radius: .6rem; background: #fff; }
-  .previas { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
-  .archivo { font-family: ui-monospace, Consolas, monospace; font-size: .78rem; font-weight: 600;
-             color: var(--morado); margin: .9rem 0 .3rem; }
-  .archivo:first-child { margin-top: 0; }
-</style>
+<title>Croma: editor IFML</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2.5' y='3.5' width='19' height='17' rx='3' fill='none' stroke='%236d28d9' stroke-width='2'/%3E%3Cpath d='M2.5 8h19' stroke='%236d28d9' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='editor/editor.css') }}">
+<script>
+  // Aplica el tema guardado antes de pintar para evitar un destello.
+  try {
+    const t = localStorage.getItem('croma.tema');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
 </head>
 <body>
-<main>
-  <h1>POC Croma — de IFML a HTML</h1>
-  <p class="sub">XML → validación con XSD → objetos del metamodelo → plantillas Jinja → código generado.</p>
+<div class="app" data-modo="elementos">
 
-  <!-- Editor del modelo y panel con el código generado. -->
-  <form method="post">
-    <div>
-      <label for="modelo">Modelo IFML (XML)</label>
-      <textarea id="modelo" name="modelo" spellcheck="false">{{ modelo }}</textarea>
+  <!-- Barra superior -->
+  <header class="barra">
+    <div class="marca">
+      <svg class="marca-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.5" y="3.5" width="19" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M2.5 8h19" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="6" y="11" width="12" height="2.2" rx="1.1" fill="currentColor"/>
+        <rect x="6" y="15" width="8" height="2.2" rx="1.1" fill="currentColor" opacity=".55"/>
+      </svg>
+      <span class="marca-nombre">Croma</span>
+      <span class="marca-sub">IFML a HTML</span>
     </div>
 
-    <div>
-      <label>Archivos generados</label>
-      {% for nombre, codigo in (archivos or {}).items() %}
-      <p class="archivo">{{ nombre }}</p>
-      <pre>{{ codigo }}</pre>
-      {% else %}
-      <pre style="min-height: 21rem"></pre>
-      {% endfor %}
-    </div>
+    <button type="button" class="estado" id="estado" data-tono="neutro" role="status" aria-live="polite">
+      <span class="estado-punto" aria-hidden="true"></span>
+      <span class="estado-texto">Cargando…</span>
+    </button>
 
-    {% if error %}<p class="error">{{ error }}</p>{% endif %}
-
-    <div class="acciones"><button type="submit">Generar</button></div>
-  </form>
-
-  <!-- Cada archivo generado se muestra en un iframe para ver el resultado. -->
-  {% if archivos %}
-  <div class="vista">
-    <label>Vista previa</label>
-    <div class="previas">
-      {% for nombre, codigo in archivos.items() %}
-      <div>
-        <p class="archivo">{{ nombre }}</p>
-        <iframe srcdoc="{{ codigo }}" title="Vista previa de {{ nombre }}"></iframe>
+    <div class="barra-acciones">
+      <div class="grupo">
+        <button type="button" class="boton-icono" id="btn-deshacer" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 3.5 9l4 4M4 9h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="boton-icono" id="btn-rehacer" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5 4 4-4 4M16 9H8.5a4.5 4.5 0 0 0 0 9H11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
-      {% endfor %}
+      <div class="grupo">
+        <button type="button" class="boton-texto" id="btn-nuevo" title="Empezar un modelo vacío">Nuevo</button>
+        <button type="button" class="boton-texto" id="btn-ejemplo" title="Cargar el modelo de ejemplo">Ejemplo</button>
+        <button type="button" class="boton-texto" id="btn-descargar" title="Descargar el XML">Descargar XML</button>
+      </div>
+      <button type="button" class="boton-icono" id="btn-tema" aria-label="Cambiar tema" title="Tema claro u oscuro">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14Z" fill="currentColor"/><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+      <button type="button" class="boton-primario" id="btn-generar" title="Generar código (Ctrl+Enter)">
+        Generar código
+      </button>
     </div>
-  </div>
-  {% endif %}
-</main>
+  </header>
+
+  <!-- Panel izquierdo: paleta de elementos o editor XML -->
+  <aside class="panel panel-izq" aria-label="Elementos y XML">
+    <div class="conmutador" role="tablist" aria-label="Modo del panel">
+      <button type="button" role="tab" data-modo-boton="elementos" aria-controls="vista-elementos">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+        Elementos
+      </button>
+      <button type="button" role="tab" data-modo-boton="xml" aria-controls="vista-xml">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        XML
+      </button>
+    </div>
+
+    <div class="vista-elementos" id="vista-elementos" role="tabpanel">
+      <section class="paleta" aria-labelledby="titulo-paleta">
+        <h2 id="titulo-paleta">Elementos</h2>
+        <p class="pista">Arrástralos al lienzo, o haz clic para añadirlos dentro de lo que tengas seleccionado.</p>
+        <ul class="paleta-lista">
+          <li>
+            <div class="paleta-item" data-tipo="Window" tabindex="0" role="button" aria-label="Añadir Window">
+              <span class="paleta-figura figura-window" aria-hidden="true"><span></span></span>
+              <span class="paleta-textos">
+                <span class="paleta-nombre">Window</span>
+                <span class="paleta-desc">Una pantalla. Contiene Forms y otras Windows.</span>
+              </span>
+            </div>
+          </li>
+          <li>
+            <div class="paleta-item" data-tipo="Form" tabindex="0" role="button" aria-label="Añadir Form">
+              <span class="paleta-figura figura-form" aria-hidden="true"><span></span><span></span></span>
+              <span class="paleta-textos">
+                <span class="paleta-nombre">Form</span>
+                <span class="paleta-desc">Formulario. Va en una Window o suelto en el lienzo.</span>
+              </span>
+            </div>
+          </li>
+          <li>
+            <div class="paleta-item" data-tipo="SimpleField" tabindex="0" role="button" aria-label="Añadir SimpleField">
+              <span class="paleta-figura figura-simplefield" aria-hidden="true"><span></span></span>
+              <span class="paleta-textos">
+                <span class="paleta-nombre">SimpleField</span>
+                <span class="paleta-desc">Campo de texto. Solo dentro de un Form.</span>
+              </span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="estructura" aria-labelledby="titulo-estructura">
+        <h2 id="titulo-estructura">Estructura</h2>
+        <ul class="arbol" id="arbol"></ul>
+      </section>
+
+      <section class="atajos" aria-label="Atajos de teclado">
+        <p><kbd>Supr</kbd> elimina</p>
+        <p><kbd>Ctrl</kbd>+<kbd>D</kbd> duplica</p>
+        <p><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace</p>
+        <p><kbd>Ctrl</kbd>+rueda acerca el lienzo</p>
+      </section>
+    </div>
+
+    <div class="vista-xml" id="vista-xml" role="tabpanel" hidden>
+      <div class="xml-herramientas" role="toolbar" aria-label="Herramientas del XML">
+        <div class="grupo">
+          <button type="button" class="boton-icono" data-xml="menos" aria-label="Reducir texto" title="Reducir (Ctrl+-)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="boton-zoom" data-xml="reiniciar" title="Tamaño normal (Ctrl+0)" data-xml-zoom-valor>100%</button>
+          <button type="button" class="boton-icono" data-xml="mas" aria-label="Ampliar texto" title="Ampliar (Ctrl++)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="grupo">
+          <button type="button" class="boton-icono" data-xml="plegar" aria-label="Plegar todo" title="Plegar todos los elementos">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4-4 4 4M6 12l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 10 10)"/></svg>
+          </button>
+          <button type="button" class="boton-icono" data-xml="desplegar" aria-label="Desplegar todo" title="Desplegar todo">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4-4 4 4M6 12l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="boton-icono" data-xml="ajuste" aria-pressed="false" aria-label="Ajustar líneas" title="Ajustar líneas largas">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h11a2.5 2.5 0 0 1 0 5h-3m1.5-2-1.5 2 1.5 2M3 15h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="boton-icono" data-xml="minimapa" aria-pressed="false" aria-label="Minimapa" title="Mostrar el minimapa">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v14" stroke="currentColor" stroke-width="1.5"/><path d="M13.5 6h2M13.5 8.5h1.5M13.5 11h2" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button type="button" class="boton-icono" data-xml="ancho" aria-pressed="false" aria-label="Ensanchar el panel" title="Ensanchar el panel del XML">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M6 7l-3 3 3 3M14 7l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <button type="button" class="boton-texto" data-xml="formatear" title="Ordenar la sangría (Shift+Alt+F)">Formatear</button>
+      </div>
+      <div class="xml-editor" id="editor-xml">
+        <p class="xml-cargando">Cargando el editor…</p>
+      </div>
+      <p class="xml-pie">
+        <span><kbd>Ctrl</kbd>+<kbd>Espacio</kbd> sugiere etiquetas y atributos</span>
+        <span>Pasa el ratón sobre una etiqueta para ver qué es</span>
+      </p>
+    </div>
+
+    <div class="divisor divisor-izq" data-divisor="izq" role="separator" aria-orientation="vertical" aria-label="Cambiar el ancho del panel"></div>
+  </aside>
+
+  <!-- Centro: lienzo y cajón de código generado -->
+  <main class="centro">
+    <div class="lienzo" id="lienzo" aria-label="Lienzo del modelo">
+      <div class="mundo"></div>
+
+      <div class="lienzo-vacio" hidden>
+        <p class="lienzo-vacio-titulo">El lienzo está vacío</p>
+        <p>Arrastra una Window desde el panel izquierdo, o escribe el modelo en la pestaña XML.</p>
+      </div>
+
+      <div class="lienzo-aviso" id="lienzo-aviso" hidden>
+        <div>
+          <p class="lienzo-aviso-titulo">El XML tiene un error. El lienzo muestra la última versión válida.</p>
+          <p class="lienzo-aviso-detalle" data-detalle></p>
+        </div>
+        <button type="button" class="boton-texto" id="btn-ver-error">Ver el error</button>
+        <button type="button" class="boton-texto" id="btn-volver-valido">Volver a la versión válida</button>
+      </div>
+
+      <div class="lienzo-controles" role="toolbar" aria-label="Zoom del lienzo">
+        <button type="button" class="boton-icono" data-zoom="menos" aria-label="Alejar">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="boton-zoom" data-zoom-valor title="Volver al 100%">100%</button>
+        <button type="button" class="boton-icono" data-zoom="mas" aria-label="Acercar">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="boton-icono" data-zoom="ajustar" aria-label="Ver todo" title="Encajar todo en la vista">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="brindis" id="brindis" role="status" aria-live="polite"></div>
+    </div>
+
+    <section class="cajon" id="cajon" data-abierto="false" aria-label="Código generado">
+      <div class="divisor divisor-cajon" data-divisor="cajon" role="separator" aria-orientation="horizontal" aria-label="Cambiar el alto del panel de código"></div>
+      <header class="cajon-cab">
+        <button type="button" class="cajon-titulo" id="btn-cajon" aria-expanded="false" aria-controls="cajon-cuerpo">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 12 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Código generado
+        </button>
+        <div class="pestanas" id="pestanas" role="tablist" aria-label="Archivos generados"></div>
+      </header>
+      <div class="cajon-cuerpo" id="cajon-cuerpo">
+        <p class="cajon-vacio">Pulsa «Generar código» y aquí verás cada pantalla con su HTML.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Panel derecho: propiedades -->
+  <aside class="panel panel-der" id="propiedades" aria-label="Propiedades">
+    <div class="divisor divisor-der" data-divisor="der" role="separator" aria-orientation="vertical" aria-label="Cambiar el ancho del panel"></div>
+    <div class="propiedades-cuerpo"></div>
+  </aside>
+</div>
+
+<script type="application/json" id="datos-ejemplo">{{ ejemplo|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='editor/app.js') }}"></script>
 </body>
 </html>

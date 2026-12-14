@@ -27,7 +27,7 @@ Esta POC enseña cómo se puede pasar de un modelo de interfaz IFML a código HT
 
 El modelo de entrada se escribe en XML y se valida contra un esquema XSD. Después, el lector construye objetos Python que representan las metaclases de IFML. Finalmente, el generador busca la plantilla Jinja correspondiente a cada tipo y produce el HTML.
 
-El proyecto es solo el **backend** de la transformación. No incluye un editor gráfico ni una herramienta visual para dibujar el modelo IFML: el XML se puede escribir a mano o venir de otra herramienta.
+El proyecto incluye el **backend** de la transformación y un **editor visual** en el navegador para construir el modelo IFML arrastrando elementos o escribiendo el XML (ver [Editor visual](#editor-visual)).
 
 ## Flujo de la transformación
 
@@ -86,7 +86,16 @@ Croma_POC_IFML/
 │   ├── core/                      # XSD del núcleo IFML
 │   └── extensions/                # XSD de Window, Form y Field
 ├── templates/
-│   └── index.html                 # Interfaz web de la POC
+│   └── index.html                 # Página del editor visual
+├── static/editor/                 # Editor visual (JS sin build, módulos ES)
+│   ├── app.js                     # Orquestador: estado único y sincronización
+│   ├── catalogo.js                # Reglas del XSD en el navegador
+│   ├── modelo.js                  # XML <-> modelo, validación y edición
+│   ├── escaner.js                 # Posiciones de etiquetas en el texto
+│   ├── lienzo.js                  # Lienzo central (arrastre, pan, zoom)
+│   ├── propiedades.js             # Panel derecho
+│   ├── editor_xml.js              # Editor XML (Monaco)
+│   └── editor.css
 ├── imagenes/
 │   └── DiagramaFlujoM2T.png       # Diagrama del flujo
 └── README.md
@@ -141,7 +150,23 @@ Croma_POC_IFML/
 
 5. Abre `http://127.0.0.1:5000` en el navegador.
 
-La página tiene un editor con el XML de entrada, un panel con el código generado y una vista previa del HTML. El ejemplo que aparece al abrir la aplicación ya incluye `Window`, `Form` y `SimpleField`.
+La primera vez se abre el modelo de ejemplo, que ya incluye `Window`, `Form` y `SimpleField`.
+
+## Editor visual
+
+La página tiene tres zonas que siempre están sincronizadas:
+
+- **Panel izquierdo**: alterna entre *Elementos* y *XML*.
+  - *Elementos*: la paleta (`Window`, `Form`, `SimpleField`) para arrastrar al lienzo, o para añadir con un clic dentro de lo seleccionado, y el árbol de la estructura.
+  - *XML*: editor [Monaco](https://microsoft.github.io/monaco-editor/) con autocompletado según el contexto (dentro de un `Form` solo sugiere `SimpleField`), cierre automático de etiquetas, renombrado de apertura y cierre a la vez, documentación al pasar el ratón, plegado, formato (`Shift+Alt+F`) y zoom (`Ctrl` + rueda, `Ctrl +/-/0` o los botones).
+- **Lienzo central**: las pantallas de primer nivel se colocan libremente y lo que contienen se acomoda solo. Al arrastrar se resalta si el destino es válido o se explica por qué no. Rueda para desplazarse y `Ctrl` + rueda para hacer zoom.
+- **Panel derecho**: propiedades del elemento seleccionado. `id` y `name` son obligatorios y se marcan si faltan, se repiten o no son válidos. Los opcionales muestran su valor por defecto y solo se escriben en el XML si se cambian.
+
+Cualquier cambio, se haga donde se haga, actualiza las otras zonas. Si el XML queda inválido mientras se escribe, el lienzo conserva la última versión válida. Todo cambio se puede deshacer con `Ctrl+Z`, porque las ediciones del lienzo se guardan en el historial del XML. El backend vuelve a validar cada cambio con el XSD y el metamodelo (`/api/validar`), y **Generar código** (`Ctrl+Enter`) muestra debajo del lienzo cada archivo con su vista previa (`/api/generar`).
+
+El modelo, las posiciones del lienzo y las preferencias se guardan en el `localStorage` del navegador. Las posiciones no van en el XML porque el XSD no las admite.
+
+> Monaco y las fuentes se cargan desde CDN. Sin conexión, el editor XML pasa a un modo básico (textarea) y el resto sigue funcionando.
 
 > La aplicación se ejecuta con `debug=True` porque es una POC local. No está pensada para producción.
 
@@ -240,7 +265,7 @@ ERROR CAPA 2 (Metamodelo): "f1" es un Form y no tiene ningún Field.
 
 Si se pide un formato de entrada que no tiene validador registrado, se lanza `FormatoNoSoportado`.
 
-La aplicación Flask captura `ErrorDeEstructura`, `ErrorDeMetamodelo` y `ErrorDeGeneracion`, y muestra el mensaje en la interfaz.
+La API (`/api/validar` y `/api/generar`) captura `ErrorDeEstructura`, `ErrorDeMetamodelo` y `ErrorDeGeneracion` y devuelve la capa, el mensaje y las líneas afectadas. El editor marca esas líneas en el XML y muestra el error en el indicador de estado. Además, el editor comprueba en el navegador las mismas reglas (obligatorios, ids, `Form` con al menos un campo, reglas XOR) para avisar mientras se edita.
 
 ## Cómo agregar una metaclase nueva
 
@@ -291,7 +316,8 @@ La idea del registro es que el generador no tenga que cambiar: solo se añade la
 - `isNewWindow` e `isLandmark` se leen, pero las plantillas actuales no los representan en el HTML.
 - Las páginas generadas dependen de Flask para cargar `/estaticos/croma.css` y `/estaticos/croma.js`.
 - No hay pruebas automatizadas; la verificación se hace desde la interfaz.
-- La aplicación no guarda los modelos ni los archivos generados: todo ocurre en memoria.
+- El servidor no guarda los modelos ni los archivos generados; el editor solo los recuerda en el `localStorage` del navegador.
+- Si se edita desde el lienzo o el panel, el XML se reescribe con formato propio y se pierden los comentarios que hubiera.
 - El servidor se ejecuta en modo `debug`, pensado solo para desarrollo local.
 - El XSD valida la estructura, pero las reglas OCL que dependen de valores se comprueban en el metamodelo.
 
